@@ -42,11 +42,11 @@ class ChromaRepository:
         by_id = self._collection.get(ids=[item_id])
         if by_id.get("ids"):
             return True
-        by_url = self._collection.get(where={"url": url})
-        return bool(by_url.get("ids"))
+        by_video = self._collection.get(where={"video": url})
+        return bool(by_video.get("ids"))
 
     def upsert_document(self, item_id: str, text: str, metadata: dict[str, Any]) -> None:
         self._collection.upsert(ids=[item_id], documents=[text], metadatas=[metadata])
 
     def query(self, query: str, limit: int = 3) -> dict[str, Any]:
-        return self._collection.query(query_texts=[query], n_results=limit)
+        return self._collection.query(query_texts=[query], n_results=limit, include=["documents", "metadatas"])

@@ -10,7 +10,8 @@ def main() -> None:
             continue
         payload = {
             "id": metadata.get("id"),
-            "url": metadata.get("url"),
+            "video": metadata.get("video"),
+            "content_url": metadata.get("content_url"),
             "platform": metadata.get("platform", "instagram"),
             "caption": metadata.get("caption", ""),
             "engagement": metadata.get("engagement", {}),

@@ -15,7 +15,8 @@ def _searchable_text(processed: ProcessedVideo) -> str:
 def _chroma_metadata(processed: ProcessedVideo) -> dict[str, Any]:
     return {
         "id": processed.id,
-        "url": processed.url,
+        "video": processed.video,
+        "content_url": processed.content_url or "",
         "platform": processed.platform,
         "caption": processed.caption,
         "engagement_json": json.dumps(processed.engagement),
@@ -30,10 +31,9 @@ def _chroma_metadata(processed: ProcessedVideo) -> dict[str, Any]:
 @celery_app.task(bind=True, autoretry_for=(Exception,), retry_backoff=True, retry_kwargs={"max_retries": 3})
 def process_ingestion_task(self, payload: dict) -> dict:  # noqa: ANN001
     pipeline = MediaPipeline()
-    repo = ChromaRepository()
-
+    repo = ChromaRepository() 
     item_id = payload["id"]
-    if repo.exists(item_id=item_id, url=str(payload["url"])):
+    if repo.exists(item_id=item_id, url=str(payload["video"])):
         return {"status": "duplicate", "id": item_id}
 
     processed = pipeline.process(payload)

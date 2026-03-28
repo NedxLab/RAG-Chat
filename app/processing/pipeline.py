@@ -193,7 +193,7 @@ class MediaPipeline:
         ocr_text: str | None = None
         needs_reprocessing = False
         try:
-            media_path = self._download_media(payload["url"], item_id)
+            media_path = self._download_media(payload["video"], item_id)
             self._enforce_media_limits(media_path)
             has_audio = self._probe_has_audio(media_path)
             if has_audio:
@@ -231,7 +231,8 @@ class MediaPipeline:
             )
             return ProcessedVideo(
                 id=item_id,
-                url=str(payload["url"]),
+                video=str(payload["video"]),
+                content_url=payload.get("content_url"),
                 platform=payload["platform"],
                 caption=payload.get("caption", ""),
                 transcript=transcript,

@@ -20,15 +20,17 @@ class SearchService:
         results = self.repo.query(standalone_query, limit=3)
         docs = (results.get("documents") or [[]])[0]
         ids = (results.get("ids") or [[]])[0]
+        metadatas = (results.get("metadatas") or [[]])[0]
+        
         if not docs:
-            answer = "No matching content found."
+            answer = "I haven't covered that topic in my videos yet!"
         else:
             try:
-                answer = self.llm.answer(standalone_query, docs)
+                answer = self.llm.answer(standalone_query, docs, metadata=metadatas)
             except Exception as exc:  # noqa: BLE001
                 logger.warning("LLM answer failed; retrying", extra={"extra_data": {"error": str(exc)}})
                 try:
-                    answer = self.llm.answer(standalone_query, docs)
+                    answer = self.llm.answer(standalone_query, docs, metadata=metadatas)
                 except Exception:
                     answer = f"Summary fallback: {docs[0][:400]}"
 

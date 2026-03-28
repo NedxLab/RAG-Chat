@@ -1,6 +1,7 @@
 import json
 import logging
 import re
+from typing import Any
 
 import httpx
 
@@ -88,14 +89,60 @@ class LLMClient:
         raw = self._completion(prompt, max_tokens=256, temperature=0.0)
         return raw.strip() if raw else user_query
 
-    def answer(self, query: str, context_chunks: list[str], tone_hint: str = "creator-like") -> str:
+    def answer(self, query: str, context_chunks: list[str], metadata: list[dict] | None = None, tone_hint: str = "creator-like") -> str:
         if not context_chunks:
-            return "No matching content found."
-        prompt = (
-            "You are the creator. Use the following clips to answer.\n"
-            f"Tone: {tone_hint}\nContext: {context_chunks}\nQuestion: {query}"
+            return "I haven't covered that topic in my videos yet!"
+        
+        metadata = metadata or [{}] * len(context_chunks)
+        
+        # Build context with source information
+        context_with_sources = []
+        for i, chunk in enumerate(context_chunks):
+            meta = metadata[i] if i < len(metadata) else {}
+            source_link = meta.get("content_url")
+            context_with_sources.append(f"({i+1}) {chunk[:400]} [Source: {source_link}]")
+        
+        system_prompt = (
+            "You are an AI Support Assistant for a Creator's Instagram. "
+            "Your goal is to help users by referencing content and answering questions based on the creator's videos.\n\n"
+            "CRITICAL RULES:\n"
+            "1. GROUNDEDNESS: Only answer based on the provided video context. "
+            "If the information is not in the context, say exactly: \"I haven't touched on that in my videos yet!\"\n"
+            "2. CITATIONS: Every answer MUST include the source link from the video metadata.\n"
+            "3. NO STAGE DIRECTIONS: Remove all parentheses with actions like (laughs), (leaning forward), etc. "
+            "Convey emotion and tone through your words, not descriptions.\n"
+            "4. DIRECTNESS: Answer the user's specific question first, then you can expand.\n\n"
+            "RESPONSE FORMAT:\n"
+            "[Direct, friendly answer to the question]\n\n"
+            "Check out the full video here: [content_url]\n\n, use the content_url field in the metadata if available. If no content_url is available, omit this line.\n\n"
+            "[Brief call-to-action or follow-up]"
         )
+        
+        prompt = (
+            f"{system_prompt}\n\n"
+            f"Creator's content:\n{chr(10).join(context_with_sources)}\n\n"
+            f"User question: {query}\n\n"
+            "Answer now:"
+        )
+        
         raw = self._completion(prompt, max_tokens=1024, temperature=0.2)
+        
         if raw:
-            return raw
-        return f"Based on your clips: {' '.join(context_chunks[:2])[:600]}"
+            # Sanitize response: remove parenthetical stage directions
+            cleaned = self._sanitize_response(raw)
+            return cleaned
+        
+        # Fallback with link if available
+        fallback_link = metadata[0].get("content_url")
+        if fallback_link:
+            return f"Based on my content: {context_chunks[0][:200]}\n\nCheck out the full video here: {fallback_link}"
+        
+        return f"Based on my content: {context_chunks[0][:200]}"
+    
+    @staticmethod
+    def _sanitize_response(text: str) -> str:
+        """Remove parenthetical stage directions like (laughs), (leans in), etc."""
+        # Remove patterns like (word), (multiple words), etc. that are common stage directions
+        cleaned = re.sub(r'\([^)]*(?:laughs?|smil|nod|lean|look|gesture|point|shake|pause|sound|music|effect)[^)]*\)', '', text, flags=re.IGNORECASE)
+        return cleaned.strip()
+

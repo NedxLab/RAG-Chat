@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 
 class IngestionService:
     def enqueue_ingestion(self, request: IngestRequest) -> IngestResponse:
-        validate_media_url(str(request.url))
+        validate_media_url(str(request.video))
         try:
             task = process_ingestion_task.delay(request.model_dump(mode="json"))
         except OperationalError as exc:

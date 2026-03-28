@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 from pydantic import BaseModel, Field, HttpUrl
 
@@ -11,7 +11,8 @@ class EngagementMetrics(BaseModel):
 
 class IngestRequest(BaseModel):
     id: str
-    url: HttpUrl
+    video: HttpUrl
+    content_url: Optional[HttpUrl] = None
     platform: str = Field(pattern="^(instagram|tiktok)$")
     caption: str = ""
     engagement: Dict[str, EngagementMetrics] = Field(default_factory=dict)

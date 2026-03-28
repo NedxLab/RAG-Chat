@@ -16,7 +16,7 @@ async def healthcheck() -> dict[str, str]:
 @router.post("/ingest", response_model=IngestResponse)
 async def ingest_post(
     request: IngestRequest, service: IngestionService = Depends(get_ingestion_service)
-) -> IngestResponse:
+) -> IngestResponse: 
     return service.enqueue_ingestion(request)
 
 

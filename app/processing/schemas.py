@@ -6,7 +6,8 @@ from pydantic import BaseModel, Field
 
 class ProcessedVideo(BaseModel):
     id: str
-    url: str
+    video: str
+    content_url: Optional[str] = None
     platform: str
     caption: str = ""
     engagement: Dict[str, Any] = Field(default_factory=dict)
