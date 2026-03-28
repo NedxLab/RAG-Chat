@@ -1,0 +1,69 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Environment variables
+.env
+.env.*
+
+# Ignore local caches and build artifacts
+*.egg-info/
+build/
+dist/
+.python-version
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Database files
+*.sqlite3
+
+# Temporary files
+*.tmp
+*.swp
+*.swo
+
+# IDE/editor
+.vscode/
+.idea/
+
+# Data and cache
+data/raw/
+data/processed/
+data/temp/
+cache/
+
+# Chroma DB local store
+data/chroma/
+
+# Pytest
+.cache/
+
+# celery beat schedule
+celerybeat-schedule
+
+# Python bytecode
+*.pyc
+
+# Should not be committed: secrets & keys
+*.pem
+*.key
+
+# macOS
+.AppleDouble
+.LSOverride
+
+# Local Docker compose override file
+docker-compose.override.yml

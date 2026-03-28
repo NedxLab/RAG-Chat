@@ -1,0 +1,38 @@
+from datetime import datetime
+from typing import Dict, List
+
+from pydantic import BaseModel, Field, HttpUrl
+
+
+class EngagementMetrics(BaseModel):
+    likes: str = "0"
+    comments: str = "0"
+
+
+class IngestRequest(BaseModel):
+    id: str
+    url: HttpUrl
+    platform: str = Field(pattern="^(instagram|tiktok)$")
+    caption: str = ""
+    engagement: Dict[str, EngagementMetrics] = Field(default_factory=dict)
+
+
+class IngestResponse(BaseModel):
+    job_id: str
+    status: str = "queued"
+
+
+class ChatRequest(BaseModel):
+    session_id: str
+    message: str
+
+
+class ChatResponse(BaseModel):
+    answer: str
+    context_ids: List[str] = Field(default_factory=list)
+
+
+class ErrorResponse(BaseModel):
+    code: str
+    message: str
+    timestamp: datetime
