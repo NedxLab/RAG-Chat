@@ -42,11 +42,21 @@ class ChromaRepository:
         by_id = self._collection.get(ids=[item_id])
         if by_id.get("ids"):
             return True
+        by_meta_id = self._collection.get(where={"id": item_id})
+        if by_meta_id.get("ids"):
+            return True
         by_video = self._collection.get(where={"video": url})
         return bool(by_video.get("ids"))
 
     def upsert_document(self, item_id: str, text: str, metadata: dict[str, Any]) -> None:
         self._collection.upsert(ids=[item_id], documents=[text], metadatas=[metadata])
+
+    def upsert_documents(self, ids: list[str], documents: list[str], metadatas: list[dict[str, Any]]) -> None:
+        if not ids or not documents or not metadatas:
+            return
+        if not (len(ids) == len(documents) == len(metadatas)):
+            raise ValueError("ids, documents, and metadatas must be the same length")
+        self._collection.upsert(ids=ids, documents=documents, metadatas=metadatas)
 
     def query(self, query: str, limit: int = 3) -> dict[str, Any]:
         return self._collection.query(query_texts=[query], n_results=limit, include=["documents", "metadatas"])

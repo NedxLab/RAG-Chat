@@ -16,12 +16,20 @@ class MemoryService:
     def _key(self, session_id: str) -> str:
         return f"chat:history:{session_id}"
 
-    def get_history(self, session_id: str) -> list[dict[str, str]]:
+    def get_history(self, session_id: str) -> list[dict[str, Any]]:
         values = self._redis.lrange(self._key(session_id), 0, self._limit - 1)
         return [json.loads(item) for item in values]
 
-    def add_message(self, session_id: str, role: str, content: str) -> None:
+    def add_message(
+        self,
+        session_id: str,
+        role: str,
+        content: str,
+        metadata: dict[str, Any] | None = None,
+    ) -> None:
         payload: dict[str, Any] = {"role": role, "content": content}
+        if metadata:
+            payload["metadata"] = metadata
         key = self._key(session_id)
         self._redis.lpush(key, json.dumps(payload, ensure_ascii=True))
         self._redis.ltrim(key, 0, self._limit - 1)
