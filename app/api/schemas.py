@@ -33,6 +33,19 @@ class ChatResponse(BaseModel):
     context_ids: List[str] = Field(default_factory=list)
 
 
+class DedupRequest(BaseModel):
+    message_id: str = Field(min_length=1)
+
+
+class DedupResponse(BaseModel):
+    duplicate: bool
+    message_id: str
+
+
+class DedupHealthResponse(BaseModel):
+    status: str
+
+
 class ErrorResponse(BaseModel):
     code: str
     message: str
